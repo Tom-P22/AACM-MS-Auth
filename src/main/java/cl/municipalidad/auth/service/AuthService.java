@@ -1,5 +1,6 @@
 package cl.municipalidad.auth.service;
 
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -9,19 +10,18 @@ import org.springframework.web.server.ResponseStatusException;
 import cl.municipalidad.auth.dto.request.DtoAuthRequest;
 import cl.municipalidad.auth.dto.response.DtoAuthResponse;
 import cl.municipalidad.auth.dto.response.UsuarioDto;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class AuthService {
 
     private final RestClient restClient;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthService(RestClient.Builder restClientBuilder, JwtService jwtService, PasswordEncoder passwordEncoder) {
+    public AuthService(@LoadBalanced RestClient.Builder restClientBuilder, JwtService jwtService,
+            PasswordEncoder passwordEncoder) {
         this.restClient = restClientBuilder.build();
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
