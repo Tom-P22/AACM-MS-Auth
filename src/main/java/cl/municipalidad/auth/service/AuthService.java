@@ -4,7 +4,9 @@ import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import cl.municipalidad.auth.dto.request.DtoAuthRequest;
@@ -39,10 +41,16 @@ public class AuthService {
             .retrieve()
             .body(UsuarioDto.class);
 
-        } catch (Exception e) {
-            //Si usuario = 404, entonces:
-            log.error("Error al conectar con MS-Usuarios o usuario no encontrado: {}", e.getMessage());
+        } catch (HttpClientErrorException.NotFound e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario o password incorrecto");
+        } catch (RestClientException | IllegalStateException e) {
+            log.error("No se pudo consultar MS-Usuarios: {}", e.getClass().getSimpleName());
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Inicio de sesión temporalmente no disponible");
+        }
+
+        if (usuario == null) {
+            log.error("MS-Usuarios devolvió una respuesta vacía durante el login");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Inicio de sesión temporalmente no disponible");
         }
         
         if (!usuario.getActivo()) {
