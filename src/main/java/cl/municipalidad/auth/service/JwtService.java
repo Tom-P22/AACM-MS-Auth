@@ -17,12 +17,13 @@ public class JwtService {
 
     private final JwtProperties jwtProperties;
 
-    public String generarToken(String username, String role, String email) {
+    public String generarToken(String username, String role, String email, Long userId) {
         return JWT.create()
                 .withSubject(username)
                 .withIssuer(jwtProperties.getIssuer())
                 .withClaim("roles", List.of(role))
                 .withClaim("email", email)
+                .withClaim("userId", userId)
                 .withIssuedAt(new Date())
                 .withExpiresAt(new Date(System.currentTimeMillis() + jwtProperties.getExpiration()))
                 .sign(Algorithm.HMAC256(jwtProperties.getSecret()));

@@ -19,7 +19,7 @@ class JwtServiceTest {
 
         JwtService jwtService = new JwtService(propiedades);
 
-        String token = jwtService.generarToken("Toby", "ADMIN", "toto@muni.cl");
+        String token = jwtService.generarToken("Toby", "ADMIN", "toto@muni.cl", 42L);
 
         assertNotNull(token);
         DecodedJWT decoded = JWT.decode(token);
@@ -28,5 +28,6 @@ class JwtServiceTest {
         assertEquals("ms-auth", decoded.getIssuer());
         assertEquals(List.of("ADMIN"), decoded.getClaim("roles").asList(String.class));
         assertEquals("toto@muni.cl", decoded.getClaim("email").asString());
+        assertEquals(42L, decoded.getClaim("userId").asLong());
     }
 }

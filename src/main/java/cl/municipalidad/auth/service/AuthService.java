@@ -1,5 +1,6 @@
 package cl.municipalidad.auth.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +23,9 @@ public class AuthService {
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${AUTH_USUARIOS_SECRET:}")
+    private String usuariosSecret = "";
+
     public AuthService(@LoadBalanced RestClient.Builder restClientBuilder, JwtService jwtService,
             PasswordEncoder passwordEncoder) {
         this.restClient = restClientBuilder.build();
@@ -37,7 +41,8 @@ public class AuthService {
         try {
             log.debug("Llamando a MS-Usuarios...");
             usuario = restClient.get()
-            .uri("http://ms-usuarios/api/v1/usuarios/internal/buscar/email/" + request.getEmail())
+            .uri("http://ms-usuarios/api/v1/usuarios/internal/buscar/email/{email}", request.getEmail())
+            .header("X-Auth-Usuarios-Secret", usuariosSecret)
             .retrieve()
             .body(UsuarioDto.class);
 
@@ -74,7 +79,8 @@ public class AuthService {
         String token = jwtService.generarToken(
             usuario.getNombre(),
             usuario.getRolUsuario().name(),
-            usuario.getEmail());
+            usuario.getEmail(),
+            usuario.getId());
              
         return new DtoAuthResponse(token);
     }

@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -44,7 +43,8 @@ class AuthServiceTest {
 
     private void simularFlujoRestClient(UsuarioDto usuarioRetornado) {
         when(restClient.get()).thenReturn(requestHeadersUriSpec);
-        when(requestHeadersUriSpec.uri(anyString())).thenReturn(requestHeadersSpec);
+        when(requestHeadersUriSpec.uri(anyString(), anyString())).thenReturn(requestHeadersSpec);
+        when(requestHeadersSpec.header("X-Auth-Usuarios-Secret", "")).thenReturn(requestHeadersSpec);
         when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
         when(responseSpec.body(UsuarioDto.class)).thenReturn(usuarioRetornado);
     }
@@ -55,6 +55,7 @@ class AuthServiceTest {
         DtoAuthRequest request = new DtoAuthRequest("toto@muni.cl", "clave123");
         
         UsuarioDto usuarioMock = new UsuarioDto();
+        usuarioMock.setId(42L);
         usuarioMock.setEmail("toto@muni.cl");
         usuarioMock.setPassword("encodedPassword");
         usuarioMock.setActivo(true);
@@ -63,7 +64,7 @@ class AuthServiceTest {
 
         simularFlujoRestClient(usuarioMock);
         when(passwordEncoder.matches("clave123", "encodedPassword")).thenReturn(true);
-        when(jwtService.generarToken("Toby", "ADMIN", "toto@muni.cl")).thenReturn("token-exitoso");
+        when(jwtService.generarToken("Toby", "ADMIN", "toto@muni.cl", 42L)).thenReturn("token-exitoso");
 
         DtoAuthResponse response = authService.login(request);
 
